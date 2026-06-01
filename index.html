@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Go Digital | Premium IPTV Service</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #22c55e;
+            --primary-light: #4ade80;
+            --primary-dark: #16a34a;
+            --gold: #fbbf24;
+            --dark: #0a0f0a;
+            --dark-card: #111a11;
+            --border: rgba(34, 197, 94, 0.2);
+            --border-hover: rgba(34, 197, 94, 0.5);
+            --text: #f8fafc;
+            --text-muted: #9ca3af;
+            --gradient-green: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            --gradient-dark: linear-gradient(180deg, #0a0f0a 0%, #111a11 100%);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ===== SUBTLE ANIMATIONS ONLY ===== */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .animate-on-scroll {
+            opacity: 0;            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .animate-on-scroll.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Loading */
+        .loading {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--dark); display: flex; align-items: center;
+            justify-content: center; z-index: 10000; transition: opacity 0.5s;
+        }
+        .loading.hidden { opacity: 0; pointer-events: none; }
+        .loading-spinner {
+            width: 50px; height: 50px;
+            border: 4px solid rgba(34,197,94,0.15);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: rotate 0.8s linear infinite;
+        }
+
+        /* ===== NAVBAR - STABLE ===== */
+        .navbar {
+            position: fixed; top: 0; width: 100%;
+            background: rgba(10, 15, 10, 0.98);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            z-index: 1000; padding: 1rem 0;
+        }
+        .navbar.scrolled { padding: 0.6rem 0; }
+        .nav-container {
+            max-width: 1400px; margin: 0 auto; padding: 0 2rem;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .logo { display: flex; align-items: center; gap: 0.5rem; text-decoration: none; }
+        .logo-svg { width: 160px; height: auto; }
+        .nav-links { display: flex; gap: 2rem; list-style: none; align-items: center; }
+        .nav-links a {
+            color: var(--text-muted); text-decoration: none; font-weight: 600;
+            font-size: 0.95rem; transition: color 0.3s; position: relative; padding: 0.5rem 0;
+        }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: 0; left: 0;
+            width: 0; height: 2px; background: var(--gradient-green);
+            transition: width 0.3s;
+        }
+        .nav-links a:hover { color: var(--primary-light); }
+        .nav-links a:hover::after { width: 100%; }
+        /* Lang Dropdown */
+        .lang-dropdown { position: relative; }
+        .lang-btn {
+            background: rgba(34, 197, 94, 0.15);
+            border: 1px solid rgba(34, 197, 94, 0.4); color: var(--text);
+            padding: 0.6rem 1.2rem; border-radius: 2rem; cursor: pointer;
+            font-weight: 600; display: flex; align-items: center; gap: 0.5rem;
+            transition: all 0.3s; font-size: 0.9rem;
+        }
+        .lang-btn:hover { border-color: var(--primary); }
+        .lang-dropdown-content {
+            display: none; position: absolute; top: calc(100% + 8px);
+            right: 0; background: var(--dark-card); border: 1px solid var(--border);
+            border-radius: 1rem; min-width: 180px; box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            overflow: hidden; z-index: 1001;
+        }
+        .lang-dropdown.active .lang-dropdown-content { display: block; }
+        .lang-option {
+            padding: 0.9rem 1.2rem; cursor: pointer; transition: background 0.3s;
+            display: flex; align-items: center; gap: 0.8rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05); font-weight: 500;
+        }
+        .lang-option:last-child { border-bottom: none; }
+        .lang-option:hover { background: rgba(34,197,94,0.1); }
+        .lang-option.active {
+            background: var(--gradient-green); color: white;
+        }
+        .lang-option.active i { color: white; }
+
+        /* Mobile Menu */
+        .mobile-menu-btn {
+            display: none; background: none; border: none; color: var(--text);
+            font-size: 1.5rem; cursor: pointer; padding: 0.5rem;
+        }
+        .mobile-menu {
+            display: none; position: absolute; top: 100%; left: 0; right: 0;
+            background: var(--dark); padding: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+        .mobile-menu.active { display: block; }
+        .mobile-menu a {
+            display: block; padding: 1rem; color: var(--text-muted);
+            text-decoration: none; border-radius: 0.5rem; transition: all 0.3s;
+            margin-bottom: 0.3rem; font-weight: 500;
+        }
+        .mobile-menu a:hover { background: rgba(34,197,94,0.1); color: var(--primary-light); }
+
+        /* ===== HERO - STABLE ===== */
+        .hero {            margin-top: 100px; padding: 6rem 2rem; text-align: center;
+            background: var(--gradient-dark); position: relative;
+        }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 0.6rem;
+            background: rgba(34,197,94,0.15);
+            border: 1px solid rgba(34,197,94,0.4); padding: 0.6rem 1.8rem;
+            border-radius: 3rem; font-size: 0.95rem; color: var(--primary-light);
+            margin-bottom: 2rem; font-weight: 600;
+        }
+        .hero h1 {
+            font-size: clamp(2.2rem, 6vw, 4rem); font-weight: 900;
+            background: linear-gradient(135deg, #fff 0%, #4ade80 50%, #22c55e 100%);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            margin-bottom: 1.5rem; line-height: 1.1;
+        }
+        .hero p {
+            font-size: 1.2rem; color: var(--text-muted); max-width: 800px;
+            margin: 0 auto 2.5rem; line-height: 1.8;
+        }
+        .btn-group {
+            display: flex; gap: 1.2rem; justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            gap: 0.6rem; background: var(--gradient-green); padding: 1rem 2.5rem;
+            border-radius: 3rem; font-weight: 700; font-size: 1rem; color: white;
+            text-decoration: none; border: none; cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn-outline {
+            background: transparent; border: 2px solid var(--primary);
+            color: var(--primary-light);
+        }
+        .btn-outline:hover { color: white; border-color: transparent; background: var(--gradient-green); }
+        .btn-wa {
+            background: linear-gradient(135deg, #25D366, #128C7E);
+        }
+
+        /* ===== STATS - STABLE ===== */
+        .stats { padding: 5rem 2rem; background: var(--dark-card); }
+        .stats-grid {
+            max-width: 1200px; margin: 0 auto;
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem;
+        }
+        .stat-item {
+            text-align: center; padding: 2.5rem 1.5rem;
+            background: rgba(17, 26, 17, 0.8);            border-radius: 1.5rem; border: 1px solid rgba(34,197,94,0.15);
+        }
+        .stat-item:hover { border-color: rgba(34,197,94,0.5); }
+        .stat-number {
+            font-size: clamp(2.5rem, 5vw, 3.5rem); font-weight: 900;
+            background: linear-gradient(135deg, #4ade80, #22c55e);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            display: block; margin-bottom: 0.8rem;
+        }
+        .stat-label { color: var(--text-muted); font-size: 1rem; font-weight: 500; }
+
+        /* ===== DEVICES - STABLE ===== */
+        .devices { padding: 5rem 2rem; text-align: center; background: var(--dark); }
+        .devices-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.2rem;
+            max-width: 700px;
+            margin: 3rem auto 0;
+        }
+        .device-item {
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; gap: 1rem;
+            padding: 2rem 1.5rem;
+            background: rgba(20, 30, 20, 0.8);
+            border-radius: 1.5rem;
+            border: 1px solid rgba(34, 197, 94, 0.15);
+            cursor: default; min-height: 140px;
+        }
+        .device-item.wide { grid-column: span 2; }
+        .device-item:hover { border-color: rgba(34, 197, 94, 0.5); }
+        .device-item i {
+            font-size: 2.8rem; color: #e5e7eb; opacity: 0.9;
+        }
+        .device-item:hover i { color: var(--primary-light); opacity: 1; }
+        .device-item span {
+            color: #d1d5db; font-weight: 500; font-size: 1.1rem;
+            letter-spacing: 0.3px;
+        }
+        .device-item:hover span { color: var(--primary-light); }
+
+        /* ===== SECTION HEADER ===== */
+        .section-header { text-align: center; margin-bottom: 4rem; }
+        .section-header h2 {
+            font-size: clamp(2rem, 5vw, 3rem); font-weight: 900;
+            background: linear-gradient(135deg, #fff, #4ade80);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            margin-bottom: 1rem;
+        }
+        .section-header p { color: var(--text-muted); font-size: 1.1rem; }
+        /* ===== PLANS - STABLE ===== */
+        .plans { padding: 6rem 2rem; background: var(--dark-card); }
+        .plans-grid {
+            max-width: 1200px; margin: 0 auto;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2.5rem;
+        }
+        .plan-card {
+            background: rgba(17, 24, 17, 0.9);
+            border-radius: 2rem; padding: 3rem 2rem;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            position: relative;
+        }
+        .plan-card:hover { border-color: rgba(34, 197, 94, 0.6); }
+
+        .plan-card.featured {
+            border-color: rgba(34, 197, 94, 0.5);
+        }
+
+        .plan-badge {
+            position: absolute; top: 1.5rem; left: 50%; transform: translateX(-50%);
+            background: var(--gradient-green); color: white; padding: 0.4rem 2rem;
+            border-radius: 2rem; font-size: 0.8rem; font-weight: 800;
+            text-transform: uppercase; letter-spacing: 1px; z-index: 2;
+        }
+        .plan-card.featured .plan-badge {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #111;
+        }
+
+        .plan-name {
+            font-size: 1.8rem; font-weight: 800; text-align: center;
+            margin: 2rem 0 0.5rem; color: var(--text-muted);
+        }
+        .plan-card.featured .plan-name {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+
+        .plan-price { text-align: center; margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 1px solid rgba(255,255,255,0.06); }
+        .plan-price .amount {
+            font-size: 3.5rem; font-weight: 900; color: #fff;
+            display: block; line-height: 1;
+        }
+        .plan-price .period { color: var(--text-muted); font-size: 1rem; font-weight: 400; }
+
+        .plan-features { list-style: none; margin-bottom: 2.5rem; }
+        .plan-features li {
+            display: flex; align-items: center; gap: 1rem;
+            padding: 0.9rem 0; color: #d1d5db;            border-bottom: 1px solid rgba(255,255,255,0.06);
+            font-size: 0.95rem; font-weight: 400;
+        }
+        .plan-features li:last-child { border-bottom: none; }
+        .plan-features li i {
+            color: var(--primary-light); font-size: 1.1rem;
+            flex-shrink: 0; width: 24px; text-align: center;
+        }
+
+        .plan-devices-row {
+            display: grid; grid-template-columns: repeat(2, 1fr);
+            gap: 0.8rem; margin: 2rem 0;
+        }
+        .plan-device-btn {
+            display: flex; align-items: center; justify-content: center;
+            gap: 0.5rem; padding: 0.8rem;
+            background: rgba(255,255,255,0.05);
+            border-radius: 1rem; border: 1px solid rgba(255,255,255,0.08);
+            color: var(--text-muted); font-size: 0.85rem; font-weight: 500;
+            transition: all 0.3s;
+        }
+        .plan-device-btn:hover {
+            background: rgba(34,197,94,0.1);
+            border-color: rgba(34,197,94,0.3);
+            color: var(--primary-light);
+        }
+        .plan-device-btn i { font-size: 1.1rem; }
+
+        .plan-ready {
+            text-align: center; color: var(--text-muted);
+            font-size: 0.9rem; margin: 1.5rem 0; font-weight: 400;
+        }
+
+        .plan-card .btn-buy {
+            width: 100%; display: flex; align-items: center; justify-content: center;
+            gap: 0.6rem; padding: 1.2rem; border-radius: 1.5rem;
+            font-weight: 800; font-size: 1.1rem; color: #111;
+            background: linear-gradient(135deg, #84ff4a, #4ade80);
+            border: none; cursor: pointer; transition: transform 0.3s;
+            text-decoration: none;
+        }
+        .plan-card .btn-buy:hover { transform: translateY(-2px); }
+
+        /* ===== MOVIES - STABLE ===== */
+        .movies { padding: 6rem 2rem; }
+        .movies-grid {
+            max-width: 1200px; margin: 3rem auto 0;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 2.5rem;
+        }
+        .movie-card {            background: var(--dark-card); border-radius: 1.5rem; overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .movie-card:hover { border-color: var(--border-hover); }
+        .movie-img {
+            height: 380px; background-size: cover; background-position: center;
+        }
+        .movie-quality {
+            position: absolute; top: 1rem; right: 1rem;
+            background: rgba(0,0,0,0.8); padding: 0.4rem 1rem; border-radius: 0.8rem;
+            font-size: 0.85rem; font-weight: 800; color: var(--gold); z-index: 2;
+            border: 1px solid rgba(251,191,36,0.3);
+        }
+        .movie-info { padding: 1.5rem; position: relative; z-index: 2; }
+        .movie-title { font-weight: 800; font-size: 1.3rem; margin-bottom: 0.5rem; }
+        .movie-card:hover .movie-title { color: var(--primary-light); }
+        .movie-genre { color: var(--text-muted); font-size: 0.95rem; }
+
+        /* ===== FAQ - STABLE ===== */
+        .faq { padding: 6rem 2rem; background: var(--dark-card); }
+        .faq-container { max-width: 850px; margin: 3rem auto 0; }
+        .faq-item {
+            background: rgba(17, 26, 17, 0.8); border-radius: 1.2rem;
+            margin-bottom: 1.5rem; border: 1px solid var(--border);
+        }
+        .faq-item:hover { border-color: var(--border-hover); }
+        .faq-question {
+            padding: 1.5rem; display: flex; justify-content: space-between;
+            align-items: center; cursor: pointer; font-weight: 700; font-size: 1.1rem;
+        }
+        .faq-question:hover { background: rgba(34,197,94,0.05); }
+        .faq-toggle {
+            width: 36px; height: 36px; border-radius: 50%;
+            background: rgba(34,197,94,0.15); display: flex;
+            align-items: center; justify-content: center;
+            font-size: 1.3rem; color: var(--primary-light);
+        }
+        .faq-item.active .faq-toggle {
+            transform: rotate(45deg); background: var(--gradient-green); color: white;
+        }
+        .faq-answer {
+            max-height: 0; overflow: hidden;
+            transition: max-height 0.4s, padding 0.4s;
+            color: var(--text-muted); padding: 0 1.5rem;
+            line-height: 1.8;
+        }
+        .faq-item.active .faq-answer { max-height: 300px; padding: 0 1.5rem 1.5rem; }
+
+        /* ===== CONTACT - STABLE ===== */
+        .contact { padding: 6rem 2rem; text-align: center; }        .contact-box {
+            max-width: 650px; margin: 3rem auto; background: var(--dark-card);
+            border-radius: 2.5rem; padding: 4rem 3rem;
+            border: 1px solid var(--border);
+        }
+        .contact-box::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0;
+            height: 4px; background: var(--gradient-green);
+        }
+        .contact-box h3 {
+            font-size: 2.5rem; margin-bottom: 1.2rem;
+            display: flex; align-items: center; justify-content: center; gap: 1rem;
+        }
+        .contact-box h3 i { color: #25D366; font-size: 2.5rem; }
+        .contact-box p { color: var(--text-muted); margin-bottom: 2.5rem; font-size: 1.1rem; }
+        .contact-form { display: flex; flex-direction: column; gap: 1.2rem; }
+        .contact-form input, .contact-form textarea {
+            width: 100%; padding: 1.2rem 1.5rem; background: rgba(10,15,10,0.8);
+            border: 2px solid var(--border); border-radius: 1.2rem;
+            color: var(--text); font-family: inherit; font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        .contact-form input:focus, .contact-form textarea:focus {
+            outline: none; border-color: var(--primary);
+        }
+        .contact-form textarea { min-height: 120px; resize: vertical; }
+
+        /* ===== FOOTER - STABLE ===== */
+        footer { background: var(--dark-card); padding: 4rem 2rem 2rem; border-top: 1px solid var(--border); }
+        .footer-content {
+            max-width: 1200px; margin: 0 auto;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 3rem;
+            margin-bottom: 3rem;
+        }
+        .footer-col h4 { color: var(--gold); margin-bottom: 1.5rem; font-size: 1.2rem; }
+        .footer-col p { color: var(--text-muted); line-height: 1.8; }
+        .footer-col a {
+            display: block; color: var(--text-muted); text-decoration: none;
+            padding: 0.5rem 0; transition: color 0.3s;
+        }
+        .footer-col a:hover { color: var(--primary-light); }
+        .footer-bottom {
+            text-align: center; padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.05); color: var(--text-muted);
+        }
+
+        /* ===== WHATSAPP FLOAT - STABLE ===== */
+        .float-wa {
+            position: fixed; bottom: 30px; left: 30px;
+            background: linear-gradient(135deg, #25D366, #128C7E);            width: 60px; height: 60px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 32px; color: white; z-index: 9999;
+            text-decoration: none;
+            box-shadow: 0 6px 25px rgba(37,211,102,0.5);
+        }
+        .float-wa:hover { transform: scale(1.1); }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1024px) {
+            .nav-links { display: none; }
+            .mobile-menu-btn { display: block; }
+            .hero { margin-top: 80px; padding: 4rem 1.5rem; }
+            .plans-grid { grid-template-columns: 1fr; max-width: 450px; }
+        }
+        @media (max-width: 768px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 1.2rem; }
+            .stat-item { padding: 2rem 1rem; border-radius: 1.2rem; }
+            .stat-number { font-size: 2.2rem; }
+            .stat-label { font-size: 0.85rem; }
+            .btn-group { flex-direction: column; align-items: center; }
+            .btn { width: 100%; max-width: 300px; }
+            .movie-img { height: 300px; }
+            .contact-box { padding: 3rem 2rem; }
+        }
+        @media (max-width: 480px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+            .stat-item { padding: 1.5rem 0.8rem; }
+            .stat-number { font-size: 1.8rem; }
+            .stat-label { font-size: 0.8rem; }
+            .hero h1 { font-size: 1.8rem; }
+            .nav-container { padding: 0 1rem; }
+            .logo-svg { width: 120px; }
+            .plans-grid { max-width: 100%; }
+            .plan-price .amount { font-size: 2.8rem; }
+            .plan-card { padding: 2.5rem 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading -->
+    <div class="loading" id="loading"><div class="loading-spinner"></div></div>
+
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <svg class="logo-svg" viewBox="0 0 420 180" xmlns="http://www.w3.org/2000/svg">
+                    <defs>                        <linearGradient id="goBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#2196F3"/>
+                            <stop offset="50%" style="stop-color:#1976D2"/>
+                            <stop offset="100%" style="stop-color:#0D47A1"/>
+                        </linearGradient>
+                        <linearGradient id="goGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#4CAF50"/>
+                            <stop offset="100%" style="stop-color:#2E7D32"/>
+                        </linearGradient>
+                        <linearGradient id="swoosh1" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#2196F3"/>
+                            <stop offset="50%" style="stop-color:#4CAF50"/>
+                            <stop offset="100%" style="stop-color:#8BC34A"/>
+                        </linearGradient>
+                        <linearGradient id="swoosh2" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#26C6DA"/>
+                            <stop offset="100%" style="stop-color:#66BB6A"/>
+                        </linearGradient>
+                        <linearGradient id="arrowGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                            <stop offset="0%" style="stop-color:#4CAF50"/>
+                            <stop offset="100%" style="stop-color:#8BC34A"/>
+                        </linearGradient>
+                    </defs>
+                    <text x="10" y="110" font-family="Arial Black, Arial, sans-serif" font-size="85" font-weight="900" fill="url(#goBlue)">Go</text>
+                    <polygon points="95,55 130,30 125,50 155,25 120,45 125,60" fill="url(#arrowGrad)"/>
+                    <text x="160" y="110" font-family="Arial, Helvetica, sans-serif" font-size="58" font-weight="700" fill="#1A237E">Digital</text>
+                    <path d="M 115 45 Q 180 10 260 30 Q 290 38 310 55" stroke="url(#swoosh1)" stroke-width="8" fill="none" stroke-linecap="round"/>
+                    <path d="M 30 125 Q 80 175 160 155 Q 200 145 230 125" stroke="url(#swoosh2)" stroke-width="10" fill="none" stroke-linecap="round"/>
+                    <rect x="295" y="18" width="10" height="10" fill="#2196F3" rx="2" opacity="0.9"/>
+                    <rect x="315" y="8" width="10" height="10" fill="#4CAF50" rx="2" opacity="0.8"/>
+                    <rect x="335" y="20" width="10" height="10" fill="#FFC107" rx="2" opacity="0.9"/>
+                    <rect x="305" y="35" width="10" height="10" fill="#2196F3" rx="2" opacity="0.7"/>
+                    <rect x="325" y="30" width="10" height="10" fill="#4CAF50" rx="2" opacity="0.8"/>
+                    <rect x="345" y="38" width="10" height="10" fill="#8BC34A" rx="2" opacity="0.7"/>
+                    <rect x="285" y="30" width="8" height="8" fill="#4CAF50" rx="1.5" opacity="0.6"/>
+                    <rect x="355" y="15" width="8" height="8" fill="#2196F3" rx="1.5" opacity="0.6"/>
+                </svg>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#home" data-key="nav_home">الرئيسية</a></li>
+                <li><a href="#plans" data-key="nav_plans">الباقات</a></li>
+                <li><a href="#movies" data-key="nav_movies">الأفلام</a></li>
+                <li><a href="#faq" data-key="nav_faq">الأسئلة</a></li>
+                <li><a href="#contact" data-key="nav_contact">اتصل بنا</a></li>
+                <li class="lang-dropdown">
+                    <button class="lang-btn" onclick="toggleLangDropdown()">
+                        <i class="fas fa-globe"></i>
+                        <span id="current-lang">العربية</span>
+                        <i class="fas fa-chevron-down" style="font-size:0.7rem"></i>
+                    </button>                    <div class="lang-dropdown-content">
+                        <div class="lang-option active" onclick="changeLanguage('ar')">
+                            <i class="fas fa-language"></i><span>العربية</span>
+                        </div>
+                        <div class="lang-option" onclick="changeLanguage('en')">
+                            <i class="fas fa-language"></i><span>English</span>
+                        </div>
+                        <div class="lang-option" onclick="changeLanguage('fr')">
+                            <i class="fas fa-language"></i><span>Français</span>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="#home" onclick="closeMobileMenu()" data-key="nav_home">الرئيسية</a>
+            <a href="#plans" onclick="closeMobileMenu()" data-key="nav_plans">الباقات</a>
+            <a href="#movies" onclick="closeMobileMenu()" data-key="nav_movies">الأفلام</a>
+            <a href="#faq" onclick="closeMobileMenu()" data-key="nav_faq">الأسئلة</a>
+            <a href="#contact" onclick="closeMobileMenu()" data-key="nav_contact">اتصل بنا</a>
+            <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,0.05)">
+                <div class="lang-option" onclick="changeLanguage('ar');closeMobileMenu()">
+                    <i class="fas fa-language"></i><span>العربية</span>
+                </div>
+                <div class="lang-option" onclick="changeLanguage('en');closeMobileMenu()">
+                    <i class="fas fa-language"></i><span>English</span>
+                </div>
+                <div class="lang-option" onclick="changeLanguage('fr');closeMobileMenu()">
+                    <i class="fas fa-language"></i><span>Français</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero" id="home">
+        <div class="hero-badge">
+            <i class="fas fa-bolt"></i>
+            <span data-key="hero_badge">بث مباشر 4K بدون تقطيع</span>
+        </div>
+        <h1 data-key="hero_title">بث IPTV احترافي بجودة 4K</h1>
+        <p data-key="hero_desc">أفضل خدمة IPTV بسعر مناسب. استمتع بتجربة مشاهدة مذهلة على أي جهاز، في أي مكان، مع أكثر من 40,000 قناة و 54,000 محتوى عند الطلب</p>
+        <div class="btn-group">
+            <a href="https://wa.me/212772329060" class="btn btn-wa" target="_blank">
+                <i class="fab fa-whatsapp"></i> <span data-key="btn_trial">تجربة مجانية</span>
+            </a>
+            <a href="#plans" class="btn btn-outline">                <i class="fas fa-arrow-down"></i> <span data-key="btn_plans">عرض الباقات</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="stats animate-on-scroll" id="stats">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <span class="stat-number" data-target="7000" data-prefix="+">+0</span>
+                <div class="stat-label" data-key="stat_customers">عميل سعيد</div>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number" data-target="40000" data-prefix="+">+0</span>
+                <div class="stat-label" data-key="stat_channels">قناة متاحة</div>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number" data-target="1500" data-prefix="+">+0</span>
+                <div class="stat-label" data-key="stat_sports">قناة رياضية</div>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number" data-target="54000" data-prefix="+">+0</span>
+                <div class="stat-label" data-key="stat_vod">فيلم ومسلسل</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Devices -->
+    <section class="devices animate-on-scroll">
+        <div class="section-header">
+            <h2 data-key="devices_title">يعمل على جميع أجهزتك</h2>
+            <p data-key="devices_desc">توافق تام مع جميع الأنظمة والأجهزة</p>
+        </div>
+        <div class="devices-grid">
+            <div class="device-item">
+                <i class="fas fa-tv"></i>
+                <span>Smart TV</span>
+            </div>
+            <div class="device-item">
+                <i class="fas fa-laptop"></i>
+                <span>Laptop/PC</span>
+            </div>
+            <div class="device-item">
+                <i class="fab fa-android"></i>
+                <span>Android</span>
+            </div>
+            <div class="device-item">
+                <i class="fas fa-mobile-alt"></i>
+                <span>iOS</span>
+            </div>            <div class="device-item wide">
+                <i class="fab fa-windows"></i>
+                <span>Windows</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Plans -->
+    <section class="plans animate-on-scroll" id="plans">
+        <div class="section-header">
+            <h2 data-key="plans_title">اختر باقتك المثالية</h2>
+            <p data-key="plans_desc">باقات مرنة تناسب جميع الاحتياجات</p>
+        </div>
+        <div class="plans-grid">
+            <!-- BASIC -->
+            <div class="plan-card">
+                <h3 class="plan-name" data-key="plan_basic">✅ BASIC</h3>
+                <div class="plan-price">
+                    <span class="amount">200</span>
+                    <span class="period" data-key="price_period">درهم/سنة</span>
+                </div>
+                <ul class="plan-features">
+                    <li><i class="fas fa-check"></i><span data-key="feature_year">اشتراك لمدة سنة كاملة</span></li>
+                    <li><i class="fas fa-check"></i><span data-key="feature_quality">قنوات متنوعة بجودة ممتازة</span></li>
+                    <li><i class="fas fa-check"></i><span data-key="feature_updates">أفلام ومسلسلات محدثة باستمرار</span></li>
+                    <li><i class="fas fa-check"></i><span data-key="feature_support">دعم فني طوال مدة الاشتراك</span></li>
+                </ul>
+                <div class="plan-devices-row">
+                    <div class="plan-device-btn"><i class="fab fa-apple"></i> Apple</div>
+                    <div class="plan-device-btn"><i class="fab fa-android"></i> Android</div>
+                    <div class="plan-device-btn"><i class="fab fa-windows"></i> Windows</div>
+                    <div class="plan-device-btn"><i class="fas fa-tv"></i> TV</div>
+                </div>
+                <div class="plan-ready">
+                    <span data-key="ready_text">Ready within 5-7mins</span>
+                </div>
+                <a href="https://wa.me/212772329060" class="btn-buy" target="_blank">
+                    <span data-key="btn_subscribe">اشترك الآن</span>
+                </a>
+            </div>
+            <!-- SILVER -->
+            <div class="plan-card">
+                <h3 class="plan-name" data-key="plan_silver">🥈 SILVER</h3>
+                <div class="plan-price">
+                    <span class="amount">300</span>
+                    <span class="period" data-key="price_period">درهم/سنة</span>
+                </div>
+                <ul class="plan-features">
+                    <li><i class="fas fa-check"></i><span data-key="feature_more_channels">عدد أكبر من القنوات والباقات العالمية</span></li>
+                    <li><i class="fas fa-check"></i><span data-key="feature_larger_library">مكتبة أفلام ومسلسلات أوسع</span></li>                    <li><i class="fas fa-check"></i><span data-key="feature_better_quality">جودة بث أعلى واستقرار أفضل</span></li>
+                    <li><i class="fas fa-check"></i><span data-key="feature_continuous_support">دعم فني مستمر</span></li>
+                </ul>
+                <div class="plan-devices-row">
+                    <div class="plan-device-btn"><i class="fab fa-apple"></i> Apple</div>
+                    <div class="plan-device-btn"><i class="fab fa-android"></i> Android</div>
+                    <div class="plan-device-btn"><i class="fab fa-windows"></i> Windows</div>
+                    <div class="plan-device-btn"><i class="fas fa-tv"></i> TV</div>
+                </div>
+                <div class="plan-ready">
+                    <span data-key="ready_text">Ready within 5-7mins</span>
+                </div>
+                <a href="https://wa.me/212772329060" class="btn-buy" target="_blank">
+                    <span data-key="btn_subscribe">اشترك الآن</span>
+                </a>
+            </div>
+            <!-- PREMIUM -->
+            <div class="plan-card featured">
+                <div class="plan-badge" data-key="plan_badge_best">الأفضل</div>
+                <h3 class="plan-name" data-key="plan_premium">👑 PREMIUM</h3>
+                <div class="plan-price">
+                    <span class="amount">400</span>
+                    <span class="period" data-key="price_period">درهم/سنة</span>
+                </div>
+                <ul class="plan-features">
+                    <li><i class="fas fa-check"></i><span data-key="feature_best_experience">أفضل تجربة مشاهدة بدون حدود</span></li>
+                    <li><i class="fas fa-check"></i><span data-key="feature_sports_entertainment">أكبر تشكيلة من القنوات الرياضية والترفيهية</span></li>
+                    <li><i class="fas fa-check"></i><span data-key="feature_daily_updates">أحدث الأفلام والمسلسلات والتحديثات اليومية</span></li>
+                    <li><i class="fas fa-check"></i><span data-key="feature_best_performance">أعلى جودة وأفضل أداء</span></li>
+                    <li><i class="fas fa-check"></i><span data-key="feature_premium_support">دعم فني وخدمة ما بعد البيع طوال مدة الاشتراك</span></li>
+                </ul>
+                <div class="plan-devices-row">
+                    <div class="plan-device-btn"><i class="fab fa-apple"></i> Apple</div>
+                    <div class="plan-device-btn"><i class="fab fa-android"></i> Android</div>
+                    <div class="plan-device-btn"><i class="fab fa-windows"></i> Windows</div>
+                    <div class="plan-device-btn"><i class="fas fa-tv"></i> TV</div>
+                </div>
+                <div class="plan-ready">
+                    <span data-key="ready_text">Ready within 5-7mins</span>
+                </div>
+                <a href="https://wa.me/212772329060" class="btn-buy" target="_blank">
+                    <span data-key="btn_subscribe">اشترك الآن</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Movies - 3 movies only (Copa America removed) -->
+    <section class="movies animate-on-scroll" id="movies">
+        <div class="section-header">            <h2 data-key="movies_title">أفلام ومسلسلات حصرية</h2>
+            <p data-key="movies_desc">مكتبة ضخمة من أحدث الأفلام والمسلسلات</p>
+        </div>
+        <div class="movies-grid">
+            <div class="movie-card">
+                <div class="movie-img" style="background-image:url('https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=400&h=600&fit=crop')">
+                    <span class="movie-quality">4K</span>
+                </div>
+                <div class="movie-info">
+                    <div class="movie-title" data-key="movie1_title">كأس العالم - النهائي</div>
+                    <div class="movie-genre" data-key="movie1_genre">رياضة - كرة قدم</div>
+                </div>
+            </div>
+            <div class="movie-card">
+                <div class="movie-img" style="background-image:url('https://images.unsplash.com/photo-1518091043644-c1d4457512c6?w=400&h=600&fit=crop')">
+                    <span class="movie-quality">HD</span>
+                </div>
+                <div class="movie-info">
+                    <div class="movie-title" data-key="movie2_title">دوري أبطال أوروبا</div>
+                    <div class="movie-genre" data-key="movie2_genre">رياضة - كرة قدم</div>
+                </div>
+            </div>
+            <div class="movie-card">
+                <div class="movie-img" style="background-image:url('https://images.unsplash.com/photo-1489944440615-453fc2b6a9a9?w=400&h=600&fit=crop')">
+                    <span class="movie-quality" data-key="quality_live">مباشر</span>
+                </div>
+                <div class="movie-info">
+                    <div class="movie-title" data-key="movie3_title">الدوري الإنجليزي</div>
+                    <div class="movie-genre" data-key="movie3_genre">رياضة - كرة قدم</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq animate-on-scroll" id="faq">
+        <div class="section-header">
+            <h2 data-key="faq_title">أسئلة شائعة</h2>
+            <p data-key="faq_desc">كل ما تحتاج معرفته قبل الاشتراك</p>
+        </div>
+        <div class="faq-container">
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span data-key="faq1_q">ما هي خدمة IPTV؟</span>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer" data-key="faq1_a">IPTV هي خدمة تلفزيونية عبر الإنترنت توفر قنوات مباشرة ومحتوى عند الطلب عبر اتصال الإنترنت بدلاً من الكابل التقليدي أو الأقمار الصناعية.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">                    <span data-key="faq2_q">كم يستغرق تفعيل الحساب؟</span>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer" data-key="faq2_a">يتم إعداد حسابك عادة خلال 5-7 دقائق بعد الشراء، ثم نرسل لك تفاصيل الإعداد لبريدك الإلكتروني.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span data-key="faq3_q">ما الأجهزة المدعومة؟</span>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer" data-key="faq3_a">ندعم جميع الأجهزة: التلفزيونات الذكية، أجهزة أندرويد، iOS، ويندوز، اللابتوب، التابلت، ومعظم تطبيقات مشغلات IPTV.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span data-key="faq4_q">هل يوجد ضمان استعادة الأموال؟</span>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer" data-key="faq4_a">نعم! جميع الباقات تشمل ضمان استعادة الأموال لمدة 10 أيام، لتجربة الخدمة بثقة تامة.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span data-key="faq5_q">هل يمكنني المشاهدة أثناء السفر؟</span>
+                    <span class="faq-toggle">+</span>
+                </div>
+                <div class="faq-answer" data-key="faq5_a">بالتأكيد! يمكنك البث من أي مكان في العالم طالما أن جهازك متصل بشبكة إنترنت مستقرة.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="contact animate-on-scroll" id="contact">
+        <div class="contact-box">
+            <h3><i class="fab fa-whatsapp"></i> <span data-key="contact_title">ابدأ البث اليوم!</span></h3>
+            <p data-key="contact_desc">أرسل رسالة وسيساعدك فريق الدعم في اختيار الباقة المناسبة وإعداد جهازك</p>
+            <form class="contact-form" onsubmit="sendContact(event)">
+                <input type="text" data-key="contact_name" placeholder="الاسم الكامل" required>
+                <input type="email" data-key="contact_email" placeholder="البريد الإلكتروني" value="simoudigi1953@gmail.com" required>
+                <textarea data-key="contact_msg" placeholder="ما الباقة أو الجهاز الذي تحتاج مساعدة فيه؟" required></textarea>
+                <button type="submit" class="btn btn-wa">
+                    <i class="fab fa-whatsapp"></i> <span data-key="btn_send">إرسال عبر واتساب</span>
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-col">
+                <h4>Go Digital</h4>                <p data-key="footer_about">خدمة IPTV متميزة مع قنوات مباشرة، محتوى عند الطلب، رياضة، أفلام، ودعم شامل لجميع الأجهزة.</p>
+            </div>
+            <div class="footer-col">
+                <h4 data-key="footer_quick">روابط سريعة</h4>
+                <a href="#home" data-key="nav_home">الرئيسية</a>
+                <a href="#plans" data-key="nav_plans">الباقات</a>
+                <a href="#movies" data-key="nav_movies">الأفلام</a>
+                <a href="#faq" data-key="nav_faq">الأسئلة</a>
+            </div>
+            <div class="footer-col">
+                <h4 data-key="footer_support">الدعم الفني</h4>
+                <p data-key="footer_support_text">مساعدة على مدار الساعة للإعداد، التجديد، التجارب المجانية، وتوافق الأجهزة.</p>
+                <a href="https://wa.me/212772329060" target="_blank">
+                    <i class="fab fa-whatsapp"></i> <span data-key="footer_contact">تواصل عبر واتساب</span>
+                </a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            © 2026 Go Digital IPTV. <span data-key="copyright">جميع الحقوق محفوظة.</span>
+        </div>
+    </footer>
+
+    <!-- WhatsApp Float -->
+    <a href="https://wa.me/212772329060" class="float-wa" target="_blank">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <script>
+    // Remove loading
+    window.addEventListener('load', function() {
+        setTimeout(function() {
+            document.getElementById('loading').classList.add('hidden');
+        }, 400);
+    });
+
+    // ===== TRANSLATIONS =====
+    var T = {
+        ar: {
+            nav_home: "الرئيسية", nav_plans: "الباقات", nav_movies: "الأفلام",
+            nav_faq: "الأسئلة", nav_contact: "اتصل بنا",
+            hero_badge: "بث مباشر 4K بدون تقطيع",
+            hero_title: "بث IPTV احترافي بجودة 4K",
+            hero_desc: "أفضل خدمة IPTV بسعر مناسب. استمتع بتجربة مشاهدة مذهلة على أي جهاز، في أي مكان، مع أكثر من 40,000 قناة و 54,000 محتوى عند الطلب",
+            btn_trial: "تجربة مجانية", btn_plans: "عرض الباقات",
+            stat_customers: "عميل سعيد", stat_channels: "قناة متاحة",
+            stat_sports: "قناة رياضية", stat_vod: "فيلم ومسلسل",
+            devices_title: "يعمل على جميع أجهزتك",
+            devices_desc: "توافق تام مع جميع الأنظمة والأجهزة",
+            plans_title: "اختر باقتك المثالية", plans_desc: "باقات مرنة تناسب جميع الاحتياجات",
+            plan_basic: "✅ BASIC", plan_silver: "🥈 SILVER", plan_premium: "👑 PREMIUM",            plan_badge_best: "الأفضل", price_period: "درهم/سنة",
+            feature_year: "اشتراك لمدة سنة كاملة",
+            feature_quality: "قنوات متنوعة بجودة ممتازة",
+            feature_updates: "أفلام ومسلسلات محدثة باستمرار",
+            feature_support: "دعم فني طوال مدة الاشتراك",
+            feature_more_channels: "عدد أكبر من القنوات والباقات العالمية",
+            feature_larger_library: "مكتبة أفلام ومسلسلات أوسع",
+            feature_better_quality: "جودة بث أعلى واستقرار أفضل",
+            feature_continuous_support: "دعم فني مستمر",
+            feature_best_experience: "أفضل تجربة مشاهدة بدون حدود",
+            feature_sports_entertainment: "أكبر تشكيلة من القنوات الرياضية والترفيهية",
+            feature_daily_updates: "أحدث الأفلام والمسلسلات والتحديثات اليومية",
+            feature_best_performance: "أعلى جودة وأفضل أداء",
+            feature_premium_support: "دعم فني وخدمة ما بعد البيع طوال مدة الاشتراك",
+            ready_text: "Ready within 5-7mins", btn_subscribe: "اشترك الآن",
+            movies_title: "أفلام ومسلسلات حصرية", movies_desc: "مكتبة ضخمة من أحدث الأفلام والمسلسلات",
+            movie1_title: "كأس العالم - النهائي", movie1_genre: "رياضة - كرة قدم",
+            movie2_title: "دوري أبطال أوروبا", movie2_genre: "رياضة - كرة قدم",
+            movie3_title: "الدوري الإنجليزي", movie3_genre: "رياضة - كرة قدم",
+            quality_live: "مباشر",
+            faq_title: "أسئلة شائعة", faq_desc: "كل ما تحتاج معرفته قبل الاشتراك",
+            faq1_q: "ما هي خدمة IPTV؟",
+            faq1_a: "IPTV هي خدمة تلفزيونية عبر الإنترنت توفر قنوات مباشرة ومحتوى عند الطلب عبر اتصال الإنترنت بدلاً من الكابل التقليدي أو الأقمار الصناعية.",
+            faq2_q: "كم يستغرق تفعيل الحساب؟",
+            faq2_a: "يتم إعداد حسابك عادة خلال 5-7 دقائق بعد الشراء، ثم نرسل لك تفاصيل الإعداد لبريدك الإلكتروني.",
+            faq3_q: "ما الأجهزة المدعومة؟",
+            faq3_a: "ندعم جميع الأجهزة: التلفزيونات الذكية، أجهزة أندرويد، iOS، ويندوز، اللابتوب، التابلت، ومعظم تطبيقات مشغلات IPTV.",
+            faq4_q: "هل يوجد ضمان استعادة الأموال؟",
+            faq4_a: "نعم! جميع الباقات تشمل ضمان استعادة الأموال لمدة 10 أيام، لتجربة الخدمة بثقة تامة.",
+            faq5_q: "هل يمكنني المشاهدة أثناء السفر؟",
+            faq5_a: "بالتأكيد! يمكنك البث من أي مكان في العالم طالما أن جهازك متصل بشبكة إنترنت مستقرة.",
+            contact_title: "ابدأ البث اليوم!",
+            contact_desc: "أرسل رسالة وسيساعدك فريق الدعم في اختيار الباقة المناسبة وإعداد جهازك",
+            contact_name: "الاسم الكامل", contact_email: "البريد الإلكتروني",
+            contact_msg: "ما الباقة أو الجهاز الذي تحتاج مساعدة فيه؟",
+            btn_send: "إرسال عبر واتساب",
+            footer_about: "خدمة IPTV متميزة مع قنوات مباشرة، محتوى عند الطلب، رياضة، أفلام، ودعم شامل لجميع الأجهزة.",
+            footer_quick: "روابط سريعة", footer_support: "الدعم الفني",
+            footer_support_text: "مساعدة على مدار الساعة للإعداد، التجديد، التجارب المجانية، وتوافق الأجهزة.",
+            footer_contact: "تواصل عبر واتساب",
+            copyright: "جميع الحقوق محفوظة."
+        },
+        en: {
+            nav_home: "Home", nav_plans: "Plans", nav_movies: "Movies",
+            nav_faq: "FAQ", nav_contact: "Contact",
+            hero_badge: "Live 4K Streaming - No Buffering",
+            hero_title: "Premium 4K IPTV Streaming",
+            hero_desc: "Best IPTV Service at an Affordable Price. Experience breathtaking 4K visuals on any device, anywhere, anytime with 40,000+ channels and 54,000+ VOD options",
+            btn_trial: "Free Trial", btn_plans: "View Plans",
+            stat_customers: "Happy Customers", stat_channels: "Channels Available",            stat_sports: "Sports Channels", stat_vod: "Movies & Shows",
+            devices_title: "Works on All Your Devices",
+            devices_desc: "Full compatibility with all systems and devices",
+            plans_title: "Choose Your Perfect Plan", plans_desc: "Flexible plans for all needs",
+            plan_basic: "✅ BASIC", plan_silver: "🥈 SILVER", plan_premium: "👑 PREMIUM",
+            plan_badge_best: "Best Value", price_period: "MAD/Year",
+            feature_year: "Full year subscription",
+            feature_quality: "Diverse channels with excellent quality",
+            feature_updates: "Regularly updated movies and series",
+            feature_support: "Technical support throughout subscription",
+            feature_more_channels: "More channels and international packages",
+            feature_larger_library: "Wider movies and series library",
+            feature_better_quality: "Higher streaming quality and better stability",
+            feature_continuous_support: "Continuous technical support",
+            feature_best_experience: "Best viewing experience without limits",
+            feature_sports_entertainment: "Largest selection of sports and entertainment channels",
+            feature_daily_updates: "Latest movies, series and daily updates",
+            feature_best_performance: "Highest quality and best performance",
+            feature_premium_support: "Technical support and after-sales service throughout subscription",
+            ready_text: "Ready within 5-7mins", btn_subscribe: "Buy Now",
+            movies_title: "Exclusive Movies & Series", movies_desc: "Huge library of latest movies and series",
+            movie1_title: "World Cup Final", movie1_genre: "Sports - Football",
+            movie2_title: "Champions League", movie2_genre: "Sports - Football",
+            movie3_title: "Premier League", movie3_genre: "Sports - Football",
+            quality_live: "Live",
+            faq_title: "Frequently Asked Questions", faq_desc: "Everything you need to know before subscribing",
+            faq1_q: "What is IPTV?",
+            faq1_a: "IPTV is an online TV service that provides live channels and on-demand content via internet connection instead of traditional cable or satellite.",
+            faq2_q: "How long does activation take?",
+            faq2_a: "Your account is usually set up within 5-7 minutes after purchase, then setup details are sent to your email.",
+            faq3_q: "What devices are supported?",
+            faq3_a: "We support all devices: Smart TVs, Android devices, iOS, Windows, laptops, tablets, and most IPTV player apps.",
+            faq4_q: "Is there a money-back guarantee?",
+            faq4_a: "Yes! All plans include a 10-day money-back guarantee to try the service with complete confidence.",
+            faq5_q: "Can I watch while traveling?",
+            faq5_a: "Absolutely! You can stream from anywhere in the world as long as your device has a stable internet connection.",
+            contact_title: "Start Streaming Today!",
+            contact_desc: "Send a message and our support team will help you choose the right plan and set up your device",
+            contact_name: "Full Name", contact_email: "Email Address",
+            contact_msg: "Which plan or device do you need help with?",
+            btn_send: "Send via WhatsApp",
+            footer_about: "Premium IPTV service with live channels, on-demand content, sports, movies, and comprehensive support for all devices.",
+            footer_quick: "Quick Links", footer_support: "Technical Support",
+            footer_support_text: "24/7 help for setup, renewal, free trials, and device compatibility.",
+            footer_contact: "Contact via WhatsApp",
+            copyright: "All rights reserved."
+        },
+        fr: {
+            nav_home: "Accueil", nav_plans: "Offres", nav_movies: "Films",
+            nav_faq: "FAQ", nav_contact: "Contact",            hero_badge: "Streaming 4K en direct - Sans tampon",
+            hero_title: "Streaming IPTV 4K Premium",
+            hero_desc: "Meilleur service IPTV à prix abordable. Vivez une expérience visuelle 4K époustouflante sur n'importe quel appareil, n'importe où, avec plus de 40 000 chaînes et 54 000 options VOD",
+            btn_trial: "Essai gratuit", btn_plans: "Voir les offres",
+            stat_customers: "Clients satisfaits", stat_channels: "Chaînes disponibles",
+            stat_sports: "Chaînes sport", stat_vod: "Films et séries",
+            devices_title: "Fonctionne sur tous vos appareils",
+            devices_desc: "Compatibilité totale avec tous les systèmes et appareils",
+            plans_title: "Choisissez votre offre idéale", plans_desc: "Des offres flexibles pour tous les besoins",
+            plan_basic: "✅ BASIC", plan_silver: "🥈 SILVER", plan_premium: "👑 PREMIUM",
+            plan_badge_best: "Meilleure offre", price_period: "MAD/An",
+            feature_year: "Abonnement 1 an complet",
+            feature_quality: "Chaînes variées avec excellente qualité",
+            feature_updates: "Films et séries mis à jour régulièrement",
+            feature_support: "Support technique pendant l'abonnement",
+            feature_more_channels: "Plus de chaînes et forfaits internationaux",
+            feature_larger_library: "Bibliothèque de films et séries plus large",
+            feature_better_quality: "Qualité de streaming supérieure et meilleure stabilité",
+            feature_continuous_support: "Support technique continu",
+            feature_best_experience: "Meilleure expérience de visionnage sans limites",
+            feature_sports_entertainment: "Plus grande sélection de chaînes sportives et de divertissement",
+            feature_daily_updates: "Derniers films, séries et mises à jour quotidiennes",
+            feature_best_performance: "Qualité la plus élevée et meilleure performance",
+            feature_premium_support: "Support technique et service après-vente pendant l'abonnement",
+            ready_text: "Prêt en 5-7 mins", btn_subscribe: "S'abonner",
+            movies_title: "Films et séries exclusifs", movies_desc: "Grande bibliothèque des derniers films et séries",
+            movie1_title: "Finale de la Coupe du Monde", movie1_genre: "Sport - Football",
+            movie2_title: "Ligue des Champions", movie2_genre: "Sport - Football",
+            movie3_title: "Premier League", movie3_genre: "Sport - Football",
+            quality_live: "En direct",
+            faq_title: "Foire aux questions", faq_desc: "Tout ce que vous devez savoir avant de vous abonner",
+            faq1_q: "Qu'est-ce que l'IPTV ?",
+            faq1_a: "L'IPTV est un service de télévision en ligne qui fournit des chaînes en direct et du contenu à la demande via une connexion Internet au lieu du câble ou satellite traditionnel.",
+            faq2_q: "Combien de temps prend l'activation ?",
+            faq2_a: "Votre compte est généralement configuré dans les 5-7 minutes suivant l'achat, puis les détails sont envoyés par e-mail.",
+            faq3_q: "Quels appareils sont compatibles ?",
+            faq3_a: "Nous supportons tous les appareils : Smart TVs, Android, iOS, Windows, ordinateurs portables, tablettes et la plupart des applications IPTV.",
+            faq4_q: "Y a-t-il une garantie de remboursement ?",
+            faq4_a: "Oui ! Toutes les offres incluent une garantie de remboursement de 10 jours pour essayer le service en toute confiance.",
+            faq5_q: "Puis-je regarder en voyage ?",
+            faq5_a: "Absolument ! Vous pouvez diffuser de n'importe où dans le monde tant que votre appareil est connecté à un réseau Internet stable.",
+            contact_title: "Commencez à streamer aujourd'hui !",
+            contact_desc: "Envoyez un message et notre équipe vous aidera à choisir le bon forfait et configurer votre appareil",
+            contact_name: "Nom complet", contact_email: "Adresse e-mail",
+            contact_msg: "Quel forfait ou appareil avez-vous besoin d'aide ?",
+            btn_send: "Envoyer via WhatsApp",
+            footer_about: "Service IPTV premium avec chaînes en direct, contenu à la demande, sports, films et support complet.",
+            footer_quick: "Liens rapides", footer_support: "Support technique",
+            footer_support_text: "Aide 24/7 pour configuration, renouvellements, essais et compatibilité appareils.",
+            footer_contact: "Contact via WhatsApp",            copyright: "Tous droits réservés."
+        }
+    };
+
+    var currentLang = 'ar';
+
+    function changeLanguage(lang) {
+        currentLang = lang;
+        var t = T[lang];
+        if (!t) return;
+        var elements = document.querySelectorAll('[data-key]');
+        for (var i = 0; i < elements.length; i++) {
+            var el = elements[i];
+            var key = el.getAttribute('data-key');
+            if (t[key]) {
+                if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                    el.placeholder = t[key];
+                } else {
+                    el.textContent = t[key];
+                }
+            }
+        }
+        var langNames = { ar: 'العربية', en: 'English', fr: 'Français' };
+        document.getElementById('current-lang').textContent = langNames[lang];
+        var options = document.querySelectorAll('.lang-option');
+        for (var j = 0; j < options.length; j++) {
+            options[j].classList.remove('active');
+            if (options[j].textContent.indexOf(langNames[lang]) !== -1) {
+                options[j].classList.add('active');
+            }
+        }
+        document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+        document.documentElement.lang = lang;
+        var dropdown = document.querySelector('.lang-dropdown');
+        if (dropdown) dropdown.classList.remove('active');
+    }
+
+    function toggleLangDropdown() {
+        document.querySelector('.lang-dropdown').classList.toggle('active');
+    }
+    document.addEventListener('click', function(e) {
+        var dropdown = document.querySelector('.lang-dropdown');
+        if (dropdown && !dropdown.contains(e.target)) {
+            dropdown.classList.remove('active');
+        }
+    });
+    function toggleMobileMenu() { document.getElementById('mobileMenu').classList.toggle('active'); }
+    function closeMobileMenu() { document.getElementById('mobileMenu').classList.remove('active'); }
+
+    document.querySelectorAll('.faq-question').forEach(function(q) {        q.addEventListener('click', function() {
+            var item = this.parentElement;
+            var wasActive = item.classList.contains('active');
+            document.querySelectorAll('.faq-item').forEach(function(i) { i.classList.remove('active'); });
+            if (!wasActive) item.classList.add('active');
+        });
+    });
+
+    function sendContact(e) {
+        e.preventDefault();
+        var inputs = e.target.querySelectorAll('input, textarea');
+        var name = inputs[0].value;
+        var email = inputs[1].value;
+        var msg = inputs[2].value;
+        var text = 'Name: ' + name + '\nEmail: ' + email + '\n\nMessage: ' + msg;
+        window.open('https://wa.me/212772329060?text=' + encodeURIComponent(text), '_blank');
+    }
+
+    window.addEventListener('scroll', function() {
+        var navbar = document.getElementById('navbar');
+        navbar.classList.toggle('scrolled', window.scrollY > 50);
+    });
+
+    // ===== SCROLL ANIMATIONS - SUBTLE =====
+    var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.animate-on-scroll').forEach(function(el) {
+        observer.observe(el);
+    });
+
+    // ===== COUNTER ANIMATION =====
+    function animateCounter(element, target, prefix) {
+        var duration = 1500, startTime = null;
+        function step(timestamp) {
+            if (!startTime) startTime = timestamp;
+            var progress = Math.min((timestamp - startTime) / duration, 1);
+            var current = Math.floor(progress * target);
+            var display = current >= 1000 ? (current / 1000).toFixed(current >= 10000 ? 0 : 1) + 'K' : current.toLocaleString();
+            element.textContent = prefix + display;
+            if (progress < 1) requestAnimationFrame(step);
+            else {
+                if (target >= 1000) {
+                    element.textContent = prefix + (target / 1000).toFixed(target >= 10000 ? 0 : 1) + 'K';
+                } else {                    element.textContent = prefix + target.toLocaleString();
+                }
+            }
+        }
+        requestAnimationFrame(step);
+    }
+
+    var statsObserver = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+            if (entry.isIntersecting) {
+                var counters = entry.target.querySelectorAll('.stat-number');
+                counters.forEach(function(counter, index) {
+                    var target = parseInt(counter.getAttribute('data-target'));
+                    var prefix = counter.getAttribute('data-prefix') || '';
+                    setTimeout(function() { animateCounter(counter, target, prefix); }, index * 200);
+                });
+                statsObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.3 });
+    var statsSection = document.getElementById('stats');
+    if (statsSection) statsObserver.observe(statsSection);
+    </script>
+</body>
+</html>
